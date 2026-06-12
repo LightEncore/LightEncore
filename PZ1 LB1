@@ -1,0 +1,176 @@
+#include <iostream>
+#include <cmath>
+#include <cstdlib>
+
+using namespace std;
+
+class Triangle
+{
+private:
+    double a;
+    double b;
+    double c;
+
+    bool IsValid(double p1, double p2, double p3) const
+    {
+        return (p1 > 0 && p2 > 0 && p3 > 0 &&
+            p1 + p2 > p3 &&
+            p1 + p3 > p2 &&
+            p2 + p3 > p1);
+    }
+
+public:
+    Triangle()
+    {
+        a = 3.0;
+        b = 4.0;
+        c = 5.0;
+    }
+
+    Triangle(double p1, double p2, double p3)
+    {
+        if (!IsValid(p1, p2, p3))
+            abort();
+        a = p1;
+        b = p2;
+        c = p3;
+    }
+
+    Triangle(const Triangle& t)
+    {
+        a = t.a;
+        b = t.b;
+        c = t.c;
+    }
+
+    void setABC(double p1, double p2, double p3)
+    {
+        if (!IsValid(p1, p2, p3))
+            abort();
+        a = p1;
+        b = p2;
+        c = p3;
+    }
+
+    double getA() const { return a; }
+    double getB() const { return b; }
+    double getC() const { return c; }
+
+    double Perimeter() const
+    {
+        return a + b + c;
+    }
+
+    double Area() const
+    {
+        double s = Perimeter() / 2.0;
+        return sqrt(s * (s - a) * (s - b) * (s - c));
+    }
+
+    bool Equal(const Triangle& t) const
+    {
+        return (a == t.a && b == t.b && c == t.c);
+    }
+
+    bool IsRight() const
+    {
+        double sides[3] = { a, b, c };
+        // Сортування для пошуку найбільшої сторони
+        for (int i = 0; i < 2; i++)
+            for (int j = i + 1; j < 3; j++)
+                if (sides[i] > sides[j])
+                {
+                    double tmp = sides[i];
+                    sides[i] = sides[j];
+                    sides[j] = tmp;
+                }
+        double diff = sides[0] * sides[0] + sides[1] * sides[1] - sides[2] * sides[2];
+        return fabs(diff) < 1e-9;
+    }
+
+    bool IsIsosceles() const
+    {
+        return (fabs(a - b) < 1e-9 || fabs(b - c) < 1e-9 || fabs(a - c) < 1e-9);
+    }
+
+    bool IsEquilateral() const
+    {
+        return (fabs(a - b) < 1e-9 && fabs(b - c) < 1e-9);
+    }
+
+    void Print() const
+    {
+        cout << "Triangle(a=" << a << ", b=" << b << ", c=" << c << ")" << endl;
+    }
+
+    void Input()
+    {
+        double p1, p2, p3;
+        cout << "Enter sides a, b, c: ";
+        cin >> p1 >> p2 >> p3;
+        if (!IsValid(p1, p2, p3))
+            abort();
+        a = p1;
+        b = p2;
+        c = p3;
+    }
+};
+
+int main()
+{
+    // Конструктор за замовчуванням
+    Triangle t1;
+    cout << "t1 (default): ";
+    t1.Print();
+
+    // Ініціалізуючий конструктор
+    Triangle t2(5.0, 12.0, 13.0);
+    cout << "t2 (5,12,13): ";
+    t2.Print();
+
+    // Копіюючий конструктор
+    Triangle t3(t2);
+    cout << "t3 (copy of t2): ";
+    t3.Print();
+
+    // Периметр і площа
+    cout << "\nt1 Perimeter: " << t1.Perimeter() << endl;
+    cout << "t1 Area: " << t1.Area() << endl;
+    cout << "t2 Perimeter: " << t2.Perimeter() << endl;
+    cout << "t2 Area: " << t2.Area() << endl;
+
+    // Порівняння
+    cout << "\nt2 == t3: " << (t2.Equal(t3) ? "true" : "false") << endl;
+    cout << "t1 == t2: " << (t1.Equal(t2) ? "true" : "false") << endl;
+
+    // Перевірки типу трикутника
+    cout << "\nt1 (3,4,5):" << endl;
+    cout << "  IsRight: " << (t1.IsRight() ? "true" : "false") << endl;
+    cout << "  IsIsosceles: " << (t1.IsIsosceles() ? "true" : "false") << endl;
+    cout << "  IsEquilateral: " << (t1.IsEquilateral() ? "true" : "false") << endl;
+
+    cout << "\nt2 (5,12,13):" << endl;
+    cout << "  IsRight: " << (t2.IsRight() ? "true" : "false") << endl;
+    cout << "  IsIsosceles: " << (t2.IsIsosceles() ? "true" : "false") << endl;
+    cout << "  IsEquilateral: " << (t2.IsEquilateral() ? "true" : "false") << endl;
+
+    Triangle t4(6.0, 6.0, 6.0);
+    cout << "\nt4 (6,6,6):" << endl;
+    cout << "  IsRight: " << (t4.IsRight() ? "true" : "false") << endl;
+    cout << "  IsIsosceles: " << (t4.IsIsosceles() ? "true" : "false") << endl;
+    cout << "  IsEquilateral: " << (t4.IsEquilateral() ? "true" : "false") << endl;
+
+    Triangle t5(5.0, 5.0, 8.0);
+    cout << "\nt5 (5,5,8):" << endl;
+    cout << "  IsRight: " << (t5.IsRight() ? "true" : "false") << endl;
+    cout << "  IsIsosceles: " << (t5.IsIsosceles() ? "true" : "false") << endl;
+    cout << "  IsEquilateral: " << (t5.IsEquilateral() ? "true" : "false") << endl;
+
+    // setABC
+    t3.setABC(7.0, 8.0, 9.0);
+    cout << "\nt3 after setABC(7,8,9): ";
+    t3.Print();
+    cout << "t3 Area: " << t3.Area() << endl;
+
+    return 0;
+}
